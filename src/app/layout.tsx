@@ -35,6 +35,9 @@ export const metadata: Metadata = {
   },
 };
 
+import AuthProvider from '@/components/AuthProvider';
+import AuthModal from '@/components/AuthModal';
+
 export default function RootLayout({
   children,
 }: {
@@ -43,7 +46,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}>
       <body className="antialiased">
-        {children}
+        <AuthProvider>
+          {children}
+          <AuthModal />
+        </AuthProvider>
         <Toaster
           position="top-right"
           toastOptions={{

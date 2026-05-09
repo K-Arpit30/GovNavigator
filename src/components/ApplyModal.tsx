@@ -36,6 +36,9 @@ export default function ApplyModal() {
   const [loading, setLoading] = useState(false);
   const [consentGiven, setConsentGiven] = useState(false);
   const [isPreviewMode, setIsPreviewMode] = useState(false);
+  
+  const [phone, setPhone] = useState('');
+  const [phoneVerified, setPhoneVerified] = useState(false);
 
   const handleDownload = () => {
     if (!draftData) return;
@@ -54,6 +57,36 @@ export default function ApplyModal() {
     a.download = `Application_Draft_${selectedScheme?.name?.replace(/\s+/g, '_') || 'Scheme'}.txt`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handlePhoneVerify = async () => {
+    setLoading(true);
+    try {
+      const response = await fetch('/api/aadhaar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ aadhaar_number: phone })
+      });
+      
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to fetch Aadhaar details');
+      }
+
+      setPhoneVerified(true);
+      toast.success('Successfully linked to DigiLocker/Sandbox!');
+      
+      // We generate a dummy text file representing the fetched Aadhaar card
+      // Using text/plain ensures Gemini doesn't fail trying to parse it as a PDF
+      const fakeAadhaar = new File([JSON.stringify(data.data, null, 2)], 'aadhaar_fetched.txt', { type: 'text/plain' });
+      setUploadedFiles(prev => [...prev, fakeAadhaar]);
+      toast.success('Aadhaar card successfully retrieved');
+    } catch (error: any) {
+      toast.error(error.message || 'Error fetching Aadhaar');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const onDrop = useCallback((accepted: File[]) => {
@@ -82,6 +115,29 @@ export default function ApplyModal() {
     try {
       const results = [];
       for (const file of uploadedFiles) {
+        // If it's our direct API fetched data, bypass OCR and just format it directly
+        if (file.name === 'aadhaar_fetched.txt' && file.type === 'text/plain') {
+          const text = await file.text();
+          try {
+            const parsed = JSON.parse(text);
+            results.push({
+              doc_type: 'aadhaar',
+              extracted_fields: {
+                name: parsed.full_name,
+                id_number: parsed.aadhaar_number,
+                date_of_birth: parsed.dob,
+                address: `${parsed.care_of || ''}, ${parsed.address?.house || ''}, ${parsed.address?.street || ''}, ${parsed.address?.vtc || ''}, ${parsed.address?.district || ''}, ${parsed.address?.state || ''} - ${parsed.address?.pincode || ''}`.replace(/^[,\s]+|[,\s]+$/g, '').replace(/,\s*,/g, ',')
+              },
+              confidence_score: 1.0,
+              extraction_notes: "Verified via API"
+            });
+          } catch (e) {
+            console.error('Failed to parse fetched Aadhaar text', e);
+          }
+          continue;
+        }
+
+        // For standard image/PDF uploads, send to Gemini OCR
         const base64 = await fileToBase64(file);
         const docType = file.name.toLowerCase().includes('aadhaar') ? 'aadhaar' :
           file.name.toLowerCase().includes('pan') ? 'pan' : 'document';
@@ -356,6 +412,48 @@ export default function ApplyModal() {
                   <p style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)', marginBottom: '20px' }}>
                     Upload Aadhaar, PAN, Income Certificate, or any relevant documents. AI will extract data automatically.
                   </p>
+
+                  {/* Phone Login / DigiLocker */}
+                  <div className="glass-card" style={{ padding: '20px', marginBottom: '20px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
+                      <Shield size={18} color="#6366f1" />
+                      <h3 style={{ fontSize: '0.9rem', fontWeight: 600 }}>Sync from DigiLocker</h3>
+                    </div>
+                    {!phoneVerified ? (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                        <div style={{ display: 'flex', gap: '10px' }}>
+                          <input
+                            type="tel"
+                            placeholder="Enter Aadhaar Number (12 digits)"
+                            className="input-glass"
+                            value={phone}
+                            onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 12))}
+                            style={{ flex: 1 }}
+                          />
+                          <button
+                            className="btn-primary"
+                            onClick={() => {
+                              if (phone.length === 12) handlePhoneVerify();
+                              else toast.error('Enter a valid 12-digit Aadhaar number');
+                            }}
+                            disabled={loading}
+                          >
+                            {loading ? <Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} /> : 'Fetch Aadhaar'}
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div style={{ padding: '10px', background: 'rgba(16, 185, 129, 0.1)', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '8px', color: '#10b981', fontSize: '0.85rem', fontWeight: 600 }}>
+                        <CheckCircle size={16} /> DigiLocker Linked (Aadhaar: {phone})
+                      </div>
+                    )}
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
+                    <div style={{ flex: 1, height: '1px', background: 'var(--color-border)' }} />
+                    <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', fontWeight: 600 }}>OR UPLOAD MANUALLY</span>
+                    <div style={{ flex: 1, height: '1px', background: 'var(--color-border)' }} />
+                  </div>
 
                   {/* Dropzone */}
                   <div

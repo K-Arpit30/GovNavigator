@@ -222,13 +222,13 @@ export default function ProfileModal() {
           .insert({
             user_id: user.id,
             full_name: data.full_name,
-            age: data.age,
-            gender: data.gender,
-            state: data.state,
-            district: data.district,
-            occupation: data.occupation,
-            annual_income: data.annual_income,
-            category: data.category,
+            age: data.age || null,
+            gender: data.gender || null,
+            state: data.state || null,
+            district: data.district || null,
+            occupation: data.occupation || null,
+            annual_income: data.annual_income || null,
+            category: data.category || null,
             is_disabled: data.is_disabled || false,
             is_minority: data.is_minority || false,
             relationship: data.relationship || 'self',
@@ -238,7 +238,12 @@ export default function ProfileModal() {
           .select()
           .single();
 
-        if (error) throw error;
+        if (error) {
+          console.error('Supabase error:', error);
+          toast.error(`Error saving to database: ${error.message}`);
+          return;
+        }
+
         if (saved) {
           setProfiles([...profiles, saved as Profile]);
           toast.success('Profile saved to database!');
@@ -262,7 +267,7 @@ export default function ProfileModal() {
           created_at: new Date().toISOString(),
         };
         setProfiles([...profiles, newProfile]);
-        toast.success('Profile saved locally!');
+        toast.success('Profile saved locally (Sign in to save to database)!');
       }
 
       setAddingNew(false);

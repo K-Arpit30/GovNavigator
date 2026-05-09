@@ -122,10 +122,12 @@ type GovNavigatorState = {
   showProfileModal: boolean;
   showConsentModal: boolean;
   showApplyModal: boolean;
+  showAuthModal: boolean;
   selectedScheme: Scheme | null;
   setShowProfileModal: (show: boolean) => void;
   setShowConsentModal: (show: boolean) => void;
   setShowApplyModal: (show: boolean) => void;
+  setShowAuthModal: (show: boolean) => void;
   setSelectedScheme: (scheme: Scheme | null) => void;
 };
 
@@ -197,9 +199,11 @@ export const useStore = create<GovNavigatorState>((set) => ({
   showProfileModal: false,
   showConsentModal: false,
   showApplyModal: false,
+  showAuthModal: false,
   selectedScheme: null,
   setShowProfileModal: (showProfileModal) => set({ showProfileModal }),
   setShowConsentModal: (showConsentModal) => set({ showConsentModal }),
   setShowApplyModal: (showApplyModal) => set({ showApplyModal }),
+  setShowAuthModal: (showAuthModal) => set({ showAuthModal }),
   setSelectedScheme: (selectedScheme) => set({ selectedScheme }),
 }));

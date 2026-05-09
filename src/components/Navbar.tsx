@@ -86,12 +86,27 @@ export default function Navbar() {
                   <User size={16} />
                   <span style={{ fontSize: '0.9rem', fontWeight: 600 }}>My Profile</span>
                 </button>
-                <button
-                  className="btn-primary"
-                  style={{ padding: '10px 20px', borderRadius: '12px' }}
-                >
-                  Sign In
-                </button>
+                
+                {user ? (
+                  <button
+                    className="btn-ghost"
+                    onClick={async () => {
+                      await import('@/lib/supabase').then(m => m.supabase.auth.signOut());
+                    }}
+                    style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#ef4444' }}
+                  >
+                    <LogOut size={16} />
+                    <span style={{ fontSize: '0.9rem', fontWeight: 600 }}>Sign Out</span>
+                  </button>
+                ) : (
+                  <button
+                    className="btn-primary"
+                    onClick={() => useStore.getState().setShowAuthModal(true)}
+                    style={{ padding: '10px 20px', borderRadius: '12px' }}
+                  >
+                    Sign In
+                  </button>
+                )}
               </div>
 
 
