@@ -5,6 +5,7 @@ import Navbar from '@/components/Navbar';
 import HeroSection from '@/components/HeroSection';
 import ButlerAgent from '@/components/ButlerAgent';
 import ActiveDisputes from '@/components/ActiveDisputes';
+import AnalyticsDashboard from '@/components/AnalyticsDashboard';
 import SchemesList from '@/components/SchemesList';
 import ApplyModal from '@/components/ApplyModal';
 import ProfileModal from '@/components/ProfileModal';
@@ -23,6 +24,9 @@ export default function Home() {
 
         {/* Active Grievances / Disputes Tracker */}
         <ActiveDisputes />
+
+        {/* Analytics Dashboard */}
+        <AnalyticsDashboard />
 
         {/* Schemes Section */}
         <SchemesList />

@@ -1,128 +1,63 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { useState } from 'react';
 import { useStore } from '@/lib/store';
-import { 
-  Shield, 
-  Menu, 
-  X, 
-  User, 
-  ChevronDown,
-  Cpu,
-  LogOut,
-  FileText,
-  Bell
-} from 'lucide-react';
+import Link from 'next/link';
 
 export default function Navbar() {
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [profileDropdown, setProfileDropdown] = useState(false);
-  const { user, profiles, setShowProfileModal } = useStore();
+  const { user, setShowProfileModal } = useStore();
 
   return (
     <>
-      <motion.nav
-        initial={{ y: -20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.5 }}
-        className="fixed top-0 left-0 right-0 z-50"
-        style={{
-          background: 'rgba(255, 255, 255, 0.95)',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
-          borderBottom: '1px solid var(--color-border)',
-        }}
-      >
-        <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '0 24px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '68px' }}>
-            {/* Logo */}
-            <motion.div
-              whileHover={{ scale: 1.02 }}
-              style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}
-            >
-              <div style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '10px',
-                background: 'linear-gradient(135deg, #6366f1, #7c3aed)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 0 20px rgba(99, 102, 241, 0.4)',
-              }}>
-                <Shield size={18} color="white" />
-              </div>
-              <div>
-                <div style={{
-                  fontFamily: 'var(--font-display)',
-                  fontWeight: 800,
-                  fontSize: '1.25rem',
-                  color: 'var(--color-text-primary)',
-                  letterSpacing: '-0.02em',
-                }}>
-                  GovNavigator
-                </div>
-
-              </div>
-            </motion.div>
-
-            {/* Desktop Nav Links */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }} className="hidden-mobile">
-              {['Dashboard', 'My Schemes', 'Applications', 'Documents'].map((item) => (
-                <button key={item} className="btn-ghost" style={{ fontSize: '0.875rem' }}>
-                  {item}
-                </button>
-              ))}
+      <header className="fixed top-0 w-full z-50 border-b border-outline-variant/20 bg-surface/80 backdrop-blur-2xl shadow-sm">
+        <nav className="flex justify-between items-center px-8 py-4 max-w-screen-2xl mx-auto">
+          <Link href="/" className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-gradient-to-br from-primary to-secondary rounded-lg flex items-center justify-center">
+              <span className="material-symbols-outlined text-white text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>rocket_launch</span>
             </div>
-
-              {/* Profile / Sign In Buttons */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            <span className="font-display text-headline-md font-bold tracking-tight text-primary">GovNavigator</span>
+          </Link>
+          
+          <div className="hidden md:flex items-center gap-8">
+            <Link className="text-on-surface-variant transition-colors duration-300 hover:text-primary text-sm font-semibold" href="#services">Services</Link>
+            <button className="text-on-surface-variant transition-colors duration-300 hover:text-primary text-sm font-semibold" onClick={() => user ? setShowProfileModal(true) : useStore.getState().setShowAuthModal(true)}>My Documents</button>
+            <Link className="text-on-surface-variant transition-colors duration-300 hover:text-primary text-sm font-semibold" href="#governance">Governance</Link>
+            <Link className="text-on-surface-variant transition-colors duration-300 hover:text-primary text-sm font-semibold" href="#analytics">Analytics</Link>
+          </div>
+          
+          <div className="flex items-center gap-4">
+            {user ? (
+              <>
                 <button
-                  className="btn-ghost"
                   onClick={() => setShowProfileModal(true)}
-                  style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--color-text-secondary)' }}
+                  className="hidden lg:flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors font-bold text-sm"
                 >
-                  <User size={16} />
-                  <span style={{ fontSize: '0.9rem', fontWeight: 600 }}>My Profile</span>
+                  <span className="material-symbols-outlined text-[18px]">person</span>
+                  My Profile
                 </button>
-                
-                {user ? (
-                  <button
-                    className="btn-ghost"
-                    onClick={async () => {
-                      await import('@/lib/supabase').then(m => m.supabase.auth.signOut());
-                    }}
-                    style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#ef4444' }}
-                  >
-                    <LogOut size={16} />
-                    <span style={{ fontSize: '0.9rem', fontWeight: 600 }}>Sign Out</span>
-                  </button>
-                ) : (
-                  <button
-                    className="btn-primary"
-                    onClick={() => useStore.getState().setShowAuthModal(true)}
-                    style={{ padding: '10px 20px', borderRadius: '12px' }}
-                  >
-                    Sign In
-                  </button>
-                )}
-              </div>
-
+                <button
+                  onClick={async () => {
+                    await import('@/lib/supabase').then(m => m.supabase.auth.signOut());
+                  }}
+                  className="hidden lg:flex items-center gap-2 text-error hover:opacity-80 transition-opacity font-bold text-sm"
+                >
+                  <span className="material-symbols-outlined text-[18px]">logout</span>
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={() => useStore.getState().setShowAuthModal(true)}
+                className="hidden lg:block text-on-surface-variant hover:text-primary transition-colors font-bold text-sm"
+              >
+                Sign In
+              </button>
+            )}
+            
 
           </div>
-        </div>
-      </motion.nav>
-
-      {/* Spacer */}
-      <div style={{ height: '68px' }} />
-
-      <style jsx>{`
-        @media (max-width: 768px) {
-          .hidden-mobile { display: none !important; }
-          #mobile-menu-btn { display: flex !important; }
-        }
-      `}</style>
+        </nav>
+      </header>
+      <div className="h-20" />
     </>
   );
 }

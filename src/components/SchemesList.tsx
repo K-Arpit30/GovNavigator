@@ -26,7 +26,7 @@ function SchemeCard({ scheme, index }: { scheme: Scheme; index: number }) {
   const isHighMatch = eligibilityScore >= 85;
 
   // Extract dummy or real data for the analysis
-  const gist = scheme.eligibility_match_reason || scheme.match_reason || "This scheme offers financial security to elderly citizens without personal income or family support, helping them meet basic daily needs.";
+  const gist = (scheme as any).eligibility_match_reason || (scheme as any).match_reason || "This scheme offers financial security to elderly citizens without personal income or family support, helping them meet basic daily needs.";
   
   // Format technical keys into human readable strings if we have to fallback to eligibility_criteria
   const formatCriteria = (key: string) => {
@@ -154,7 +154,6 @@ function SchemeCard({ scheme, index }: { scheme: Scheme; index: number }) {
           onClick={() => setIsExpanded(!isExpanded)}
           style={{
             marginLeft: 'auto',
-            color: isExpanded ? 'var(--color-accent-blue)' : 'var(--color-accent-blue)',
             fontSize: '0.9rem',
             fontWeight: 800,
             letterSpacing: '0.05em',
@@ -387,7 +386,7 @@ export default function SchemesList() {
   }, [activeCategory, sortBy, searchQuery, schemes, dbSchemes]);
 
   return (
-    <div style={{ maxWidth: '900px', margin: '0 auto', padding: '0 24px 80px' }}>
+    <div id="schemes-list" style={{ maxWidth: '900px', margin: '0 auto', padding: '0 24px 80px' }}>
       
       {/* Header & Category Filter row */}
       <div style={{ 

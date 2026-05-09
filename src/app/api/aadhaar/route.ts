@@ -2,7 +2,13 @@ import { NextResponse } from 'next/server';
 
 export async function POST(req: Request) {
   try {
-    const { aadhaar_number } = await req.json();
+    let body;
+    try {
+      body = await req.json();
+    } catch (e) {
+      return NextResponse.json({ error: 'Invalid or missing JSON body' }, { status: 400 });
+    }
+    const { aadhaar_number } = body;
 
     if (!aadhaar_number || aadhaar_number.length !== 12) {
       return NextResponse.json({ error: 'Invalid Aadhaar number' }, { status: 400 });

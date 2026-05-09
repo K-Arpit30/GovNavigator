@@ -231,9 +231,9 @@ export default function ApplyModal() {
         profile_id: activeProfile?.id || 'unknown',
         scheme_id: selectedScheme.id,
         eligibility_score: 100, // Or whatever it was
-        status: validationData?.flags && validationData.flags.length > 0 ? 'under_review' : 'submitted',
+        status: validationData?.flags && Array.isArray(validationData.flags) && validationData.flags.length > 0 ? 'under_review' : 'submitted',
         documents_uploaded: uploadedFiles.map(f => f.name),
-        validator_flags: validationData?.flags?.map((f: any) => f.message) || [],
+        validator_flags: validationData?.flags && Array.isArray(validationData.flags) ? validationData.flags.map((f: any) => f.message) : [],
         submission_date: new Date().toISOString(),
         created_at: new Date().toISOString()
       });
@@ -620,7 +620,7 @@ export default function ApplyModal() {
                             <h4 style={{ fontWeight: 800, fontSize: '0.95rem', textTransform: 'uppercase', borderBottom: '1px solid #9ca3af', paddingBottom: '4px', marginBottom: '15px' }}>I. Applicant Credentials</h4>
                             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.95rem', marginBottom: '35px' }}>
                               <tbody>
-                                {draftData.form_fields && Object.entries(draftData.form_fields as Record<string, unknown>).map(([key, value]) => (
+                                {draftData.form_fields ? Object.entries(draftData.form_fields as Record<string, unknown>).map(([key, value]) => (
                                   <tr key={key}>
                                     <td style={{ padding: '10px 0', fontWeight: 700, width: '35%', textTransform: 'capitalize', verticalAlign: 'bottom' }}>
                                       {key.replace(/_/g, ' ')}
@@ -629,7 +629,7 @@ export default function ApplyModal() {
                                       {String(value || 'N/A')}
                                     </td>
                                   </tr>
-                                ))}
+                                )) : null}
                               </tbody>
                             </table>
 

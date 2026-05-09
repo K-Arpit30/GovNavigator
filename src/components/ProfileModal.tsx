@@ -323,9 +323,14 @@ export default function ProfileModal() {
               <h2 style={{ fontFamily: 'var(--font-outfit)', fontSize: '1.1rem', fontWeight: 700 }}>
                 Beneficiary Profiles
               </h2>
-              <p style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)', marginTop: '3px' }}>
-                Store profiles for family members, patients, or clients
-              </p>
+              <div className="flex items-center gap-2 mt-1">
+                <div className="flex -space-x-1">
+                  {[1,2,3].map(i => <div key={i} className="w-4 h-4 rounded-full bg-[var(--color-bg-secondary)] border border-[var(--color-border)] flex items-center justify-center text-[8px] font-bold">P</div>)}
+                </div>
+                <p style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>
+                  {profiles.length} active profiles · Trust Score <span className="text-[var(--color-emerald)] font-bold">7.4</span>
+                </p>
+              </div>
             </div>
             <div style={{ display: 'flex', gap: '8px' }}>
               <button

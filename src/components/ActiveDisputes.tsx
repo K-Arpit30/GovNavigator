@@ -8,7 +8,23 @@ import { formatDate } from '@/lib/utils';
 export default function ActiveDisputes() {
   const { activeDisputes, applications, resolveDispute, schemes } = useStore();
 
-  if ((!activeDisputes || activeDisputes.length === 0) && (!applications || applications.length === 0)) return null;
+  if ((!activeDisputes || activeDisputes.length === 0) && (!applications || applications.length === 0)) {
+    return (
+      <div style={{ maxWidth: '1000px', margin: '0 auto', padding: '0 24px', marginBottom: '40px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
+          <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--color-text-muted)' }} />
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', fontWeight: 800, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'var(--color-text-muted)' }}>
+            Currently Tracking
+          </h2>
+        </div>
+        <div className="glass-card" style={{ padding: '32px', textAlign: 'center', color: 'var(--color-text-muted)' }}>
+          <Activity size={32} style={{ margin: '0 auto 12px', opacity: 0.5 }} />
+          <h3 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: '8px', color: 'var(--color-text-primary)' }}>No Active Applications or Grievances</h3>
+          <p style={{ fontSize: '0.9rem' }}>When you apply for a scheme or file a grievance, its tracking status will appear here automatically.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div style={{ maxWidth: '1000px', margin: '0 auto', padding: '0 24px', marginBottom: '40px' }}>
